@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0b">
+<title>Casa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f1; --card:#ffffff; --soft:#f1f1ee; --border:#dcdcd8; --text:#161616; --muted:#5f5f5f;
+  --accent:#cc0000; --on:#cc0000; --off-bg:#ffffff; --off-fg:#161616; --off-border:#dcdcd8;
+  --chip-on:#161616; --chip-on-fg:#ffffff; --neutral:#161616; --velo:rgba(0,0,0,.45);
+}
+body.oscuro{
+  --bg:#111111; --card:#181818; --soft:#202020; --border:#2a2a2a; --text:#ffffff; --muted:#8a8a8a;
+  --accent:#ff3c3c; --on:#d62828; --off-bg:#1c1c1c; --off-fg:#bdbdbd; --off-border:#1c1c1c;
+  --chip-on:#e6e6e6; --chip-on-fg:#111111; --neutral:#333333; --velo:rgba(0,0,0,.65);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* Diseñado a 1340 px de ancho; se escala solo al ancho real de la pantalla (ver escalar()) */
+.app{width:1340px;padding:28px 32px 40px;display:flex;flex-direction:column;gap:24px}
+
+/* --- Cabecera --- */
+header{display:flex;gap:24px;height:400px}
+.reloj{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.dias{display:flex;gap:6px}
+.dias span{flex:1;text-align:center;padding:5px 0;border-radius:8px;font-size:21px;font-weight:600;color:var(--muted)}
+.dias span.hoy{background:var(--on);color:#fff}
+.hora{font-size:226px;font-weight:700;line-height:.85;color:var(--accent);text-align:center;letter-spacing:2px;white-space:nowrap}
+.fecha{font-size:24px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--muted);text-align:center}
+
+.clima{width:500px;flex:none;background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.clima-top{display:flex;align-items:center;gap:16px}
+.temp{font-size:80px;font-weight:700;line-height:1;color:var(--accent)}
+.desc{display:flex;flex-direction:column}
+.desc b{font-size:28px}
+.desc span{font-size:20px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1.15fr .7fr 1.45fr;gap:10px}
+.stat{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.stat small{font-size:15px;font-weight:600;letter-spacing:1px;color:var(--muted)}
+.stat b{font-size:26px;white-space:nowrap}
+.stat b.chico{font-size:22px}
+.pronos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
+.prono{border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.prono b{font-size:20px}
+.prono span{font-size:18px;color:var(--muted)}
+.prono em{font-style:normal;font-size:24px;font-weight:700}
+.prono em i{font-style:normal;color:var(--muted)}
+
+/* --- Navegación --- */
+nav{display:flex;gap:10px;align-items:center}
+.pill{height:50px;padding:0 22px;border-radius:25px;background:var(--card);border:1.5px solid var(--border);
+  font-size:22px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill .num{color:var(--accent)}
+.pill.fuerte{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
+.redondo{width:50px;height:50px;padding:0;justify-content:center}
+.espacio{flex:1}
+
+/* --- Secciones --- */
+h2{margin:0;font-size:34px;font-weight:700}
+.cab{display:flex;align-items:center;gap:10px}
+.cab h2{margin-right:14px}
+.chip{height:46px;padding:0 20px;border-radius:23px;border:1.5px solid var(--border);background:var(--card);font-size:20px;font-weight:600;white-space:nowrap}
+.chip.activo{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
+.borde{height:46px;padding:0 20px;border-radius:23px;border:1.5px solid var(--border);background:transparent;font-size:20px;font-weight:600}
+.grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}
+.luz-caja{position:relative;height:140px}
+.luz{width:100%;height:100%;border:1.5px solid var(--off-border);border-radius:22px;padding:16px 20px;text-align:left;
+  display:flex;flex-direction:column;justify-content:space-between;background:var(--off-bg);color:var(--off-fg)}
+.luz.on{background:var(--on);border-color:var(--on);color:#fff}
+.luz .fila{display:flex;align-items:center;gap:10px;width:100%;padding-right:46px}
+.luz .estado{font-size:17px;font-weight:600;opacity:.85}
+.luz .amb{font-size:15px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:.8;display:block}
+.luz .nom{font-size:26px;font-weight:700;display:block}
+.mas{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:none;background:transparent;
+  color:var(--off-fg);display:flex;align-items:center;justify-content:center}
+.luz-caja.on .mas{color:#fff}
+
+.gh{margin-top:12px;display:flex;align-items:center;gap:24px;padding:26px 30px;border-radius:24px;background:var(--on);color:#fff}
+.gh-icono{width:92px;height:92px;border-radius:46px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.gh-txt{flex:1;display:flex;flex-direction:column;gap:4px}
+.gh-txt b{font-size:40px;line-height:1}
+.gh-txt span{font-size:22px;opacity:.9}
+
+/* Temporizador */
+.timer{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:20px 24px;display:flex;align-items:center;gap:28px;margin-top:12px}
+.timer-opc{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.timer-opc .chip{height:64px;padding:0 26px;font-size:26px;font-weight:700}
+.custom{display:flex;align-items:center;gap:10px}
+.paso{width:56px;height:56px;border-radius:28px;border:1.5px solid var(--border);background:var(--card);font-size:30px;font-weight:700;line-height:1}
+.custom b{font-size:32px;min-width:110px;text-align:center}
+.cuenta{font-size:96px;font-weight:700;line-height:1;color:var(--accent);min-width:290px;text-align:right;font-variant-numeric:tabular-nums}
+.cuenta.quieto{color:var(--muted);font-size:30px;font-weight:600}
+.timer-acc{display:flex;flex-direction:column;gap:8px}
+.timer-acc .borde{height:44px}
+
+.casa{display:flex;gap:20px;height:330px}
+.casa section{display:flex;flex-direction:column;gap:12px}
+.tarjeta{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:22px}
+.limpieza{width:440px;flex:none}
+.limpieza .tarjeta{padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+.disp{display:flex;align-items:center;gap:16px}
+.disp b{font-size:28px;display:block}
+.disp span{font-size:20px;color:var(--muted)}
+.botones{display:flex;gap:10px}
+.btn{flex:1;height:60px;border-radius:30px;border:none;background:var(--on);color:#fff;font-size:22px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px}
+.btn.neutro{background:var(--neutral)}
+.btn.contorno{background:transparent;border:1.5px solid var(--border);color:var(--text);font-weight:600}
+.seguridad{flex:1;min-width:0}
+.seguridad .tarjeta{padding:18px;display:flex;gap:20px}
+.vivo{width:400px;flex:none;border-radius:14px;background:#1f1f1f;color:#bdbdbd;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px}
+.cam-info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.cam-info b{font-size:28px}
+.cam-estado{font-size:21px;font-weight:600;color:var(--muted)}
+.cam-estado.armada{color:var(--accent)}
+.cam-info small{font-size:18px;color:var(--muted)}
+.cam-info .btn{flex:none;align-self:flex-start;padding:0 32px}
+.pie{font-size:16px;color:var(--muted);text-align:center;letter-spacing:1px}
+
+/* --- Pantalla de reposo --- */
+.reposo{position:fixed;inset:0;z-index:50;background:#0b0b0b;color:#ff3c3c;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;transition:opacity .4s}
+.reposo .r-hora{font-size:400px;font-weight:700;line-height:.8;letter-spacing:4px;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(255,60,60,.35)}
+.reposo .r-fecha{font-size:30px;font-weight:600;letter-spacing:8px;text-transform:uppercase;color:#8a8a8a}
+.reposo .r-info{display:flex;gap:28px;font-size:28px;font-weight:600;color:#bdbdbd;margin-top:10px}
+.reposo .r-info span{display:flex;align-items:center;gap:10px}
+.reposo .r-info .alerta{color:#ff6b6b}
+.reposo .r-toca{position:absolute;bottom:24px;font-size:18px;letter-spacing:3px;color:#5a5a5a;text-transform:uppercase}
+.reposo.noche .r-hora{color:#7a1010;text-shadow:none}
+.reposo.noche .r-fecha,.reposo.noche .r-info,.reposo.noche .r-toca{color:#3d3d3d}
+
+/* --- Ventanas --- */
+.velo{position:fixed;inset:0;z-index:60;background:var(--velo);display:flex;align-items:center;justify-content:center}
+.modal{width:720px;max-height:92%;overflow:auto;background:var(--card);color:var(--text);border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;gap:22px}
+.modal-cab{display:flex;align-items:center;justify-content:space-between}
+.modal h3{margin:0;font-size:34px}
+.modal h4{margin:0 0 10px;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.cerrar{width:52px;height:52px;border-radius:26px;border:1.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center}
+.opciones{display:flex;gap:10px;flex-wrap:wrap}
+.fila-ajuste{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:22px;font-weight:600}
+.fila-ajuste select{height:50px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:22px;font-weight:600;padding:0 12px}
+.switch{width:84px;height:46px;border-radius:23px;border:none;background:var(--border);position:relative;flex:none}
+.switch::after{content:'';position:absolute;top:5px;left:5px;width:36px;height:36px;border-radius:18px;background:#fff;transition:left .2s}
+.switch.on{background:var(--on)}
+.switch.on::after{left:43px}
+.nombre-input{width:100%;height:56px;border-radius:14px;border:1.5px solid var(--border);background:var(--soft);font-size:24px;font-weight:600;padding:0 16px}
+input[type=range]{width:100%;height:56px;-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:var(--pista,var(--border))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-11px;border-radius:20px;background:#fff;border:2px solid #999;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#d-brillo{--pista:linear-gradient(90deg,#3a3a3a,#ffe9b0)}
+#d-temp{--pista:linear-gradient(90deg,#ffb04a,#fff4e0,#cfe3ff)}
+.rotulos{display:flex;justify-content:space-between;font-size:17px;color:var(--muted);margin-top:-6px}
+.colores{display:flex;gap:12px;flex-wrap:wrap}
+.color{width:56px;height:56px;border-radius:28px;border:3px solid var(--border)}
+.color.sel{border-color:var(--text)}
+.nota{font-size:17px;color:var(--muted)}
+
+/* Alarma del temporizador */
+.alarma{position:fixed;inset:0;z-index:70;background:#cc0000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;animation:titila 1s infinite}
+.alarma b{font-size:120px;line-height:1}
+.alarma span{font-size:34px;font-weight:600}
+.alarma button{height:90px;padding:0 70px;border-radius:45px;border:none;background:#fff;color:#cc0000;font-size:40px;font-weight:700;margin-top:20px}
+@keyframes titila{50%{background:#8f0000}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header>
+    <section class="reloj" aria-label="Reloj">
+      <div class="dias" id="dias"></div>
+      <div class="hora" id="hora">--:--</div>
+      <div class="fecha" id="fecha">&nbsp;</div>
+    </section>
+
+    <section class="clima" aria-label="Clima">
+      <div class="clima-top">
+        <span id="clima-icono" style="color:var(--muted)"></span>
+        <span class="temp" id="temp">--°</span>
+        <span class="desc"><b id="clima-desc">Cargando…</b><span id="clima-sub">&nbsp;</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>HUMEDAD</small><b id="hum">--</b></div>
+        <div class="stat"><small>VIENTO</small><b id="viento">--</b></div>
+        <div class="stat"><small>UV</small><b id="uv">--</b></div>
+        <div class="stat"><small>SOL</small><b class="chico" id="sol">--</b></div>
+      </div>
+      <div class="pronos" id="pronos"></div>
+    </section>
+  </header>
+
+  <nav aria-label="Secciones">
+    <a class="pill" href="#luces">Luces</a>
+    <a class="pill" href="#temporizador">Temporizador <span class="num" id="nav-timer"></span></a>
+    <a class="pill" href="#casa">Casa</a>
+    <span class="espacio"></span>
+    <button class="pill redondo" id="tema" aria-label="Cambiar modo día/noche"></button>
+    <button class="pill redondo" id="abrir-ajustes" aria-label="Ajustes">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+    <button class="pill redondo" id="ir-reposo" aria-label="Mostrar solo el reloj">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+  </nav>
+
+  <section id="luces" aria-label="Luces">
+    <div class="cab"><h2>Luces</h2></div>
+    <a class="gh" id="abrir-gh" href="#">
+      <span class="gh-icono">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+      </span>
+      <span class="gh-txt">
+        <b>Abrir Google Home</b>
+        <span>Prender, apagar, brillo y color de todas las luces</span>
+      </span>
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </section>
+
+  <section id="temporizador" aria-label="Temporizador">
+    <div class="cab"><h2>Temporizador</h2></div>
+    <div class="timer">
+      <div class="timer-opc">
+        <button class="chip" data-min="5">5 min</button>
+        <button class="chip" data-min="10">10 min</button>
+        <button class="chip" data-min="30">30 min</button>
+        <span class="custom" aria-label="Personalizado">
+          <button class="paso" id="menos" aria-label="Un minuto menos">−</button>
+          <b id="custom-min">15 min</b>
+          <button class="paso" id="mas" aria-label="Un minuto más">+</button>
+          <button class="chip activo" id="custom-ir" style="height:56px">Iniciar</button>
+        </span>
+      </div>
+      <div class="cuenta quieto" id="cuenta">Sin temporizador</div>
+      <div class="timer-acc" id="timer-acc" hidden>
+        <button class="borde" id="t-pausa">Pausar</button>
+        <button class="borde" id="t-mas1">+1 min</button>
+        <button class="borde" id="t-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="casa" id="casa">
+    <section class="limpieza" aria-label="Limpieza">
+      <h2>Limpieza</h2>
+      <div class="tarjeta">
+        <div class="disp">
+          <svg id="asp-icono" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/></svg>
+          <div><b>Aspiradora</b><span id="asp-estado">Próximamente</span></div>
+        </div>
+        <div class="botones">
+          <button class="btn" id="asp-iniciar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+            <span id="asp-btn">Iniciar</span>
+          </button>
+          <button class="btn contorno" id="asp-base">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>
+            A la base
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="seguridad" aria-label="Seguridad">
+      <h2>Seguridad</h2>
+      <div class="tarjeta">
+        <div class="vivo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+          Vista en vivo
+        </div>
+        <div class="cam-info">
+          <b>Cámara</b>
+          <span class="cam-estado" id="cam-estado">○ Desarmada</span>
+          <small>Armada: detecta movimiento y te avisa al celular. (Próximamente)</small>
+          <button class="btn" id="cam-btn">Armar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="pie" id="pie">Aspiradora y cámara: próximamente</div>
+</div>
+
+<!-- Pantalla de reposo: solo la hora. Tocar para abrir el panel. -->
+<div class="reposo" id="reposo" role="button" aria-label="Abrir el panel">
+  <div class="r-hora" id="r-hora">--:--</div>
+  <div class="r-fecha" id="r-fecha"></div>
+  <div class="r-info" id="r-info"></div>
+  <div class="r-toca">Tocá para abrir</div>
+</div>
+
+<!-- Ajustes -->
+<div class="velo" id="ajustes" hidden>
+  <div class="modal" role="dialog" aria-label="Ajustes">
+    <div class="modal-cab"><h3>Ajustes</h3><button class="cerrar" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div>
+      <h4>Volver al reloj si no toco nada en</h4>
+      <div class="opciones" id="op-reposo"></div>
+    </div>
+    <div>
+      <h4>Reloj de noche</h4>
+      <div class="fila-ajuste">Atenuar el reloj de noche <button class="switch" id="sw-noche" aria-label="Atenuar de noche"></button></div>
+      <div class="fila-ajuste" style="margin-top:12px">Desde <select id="noche-desde"></select> hasta <select id="noche-hasta"></select></div>
+    </div>
+    <div>
+      <h4>Temporizador</h4>
+      <div class="fila-ajuste">Sonar al terminar <button class="switch" id="sw-sonido" aria-label="Sonido del temporizador"></button></div>
+      <div class="fila-ajuste" style="margin-top:12px">Tiempo personalizado inicial <select id="custom-def"></select></div>
+    </div>
+    <div class="nota">Los ajustes se guardan en esta tablet.</div>
+  </div>
+</div>
+
+<!-- Alarma del temporizador -->
+<div class="alarma" id="alarma" hidden>
+  <b>¡Tiempo!</b>
+  <span id="alarma-txt">Terminó el temporizador</span>
+  <button id="alarma-ok">Listo</button>
+</div>
+
+<script>
+/* ================= Configuración ================= */
+/* Google Home: el botón de Luces abre la app (en la tablet tiene que estar instalada) */
+var CLIMA_URL = '../clima.json';
+var GOOGLE_HOME = 'com.google.android.apps.chromecast.app';
+var GH_INTENT = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + GOOGLE_HOME +
+  ';S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=' + GOOGLE_HOME) + ';end';
+var OPC_REPOSO = [[30, '30 s'], [60, '1 min'], [120, '2 min'], [300, '5 min'], [600, '10 min'], [0, 'Nunca']];
+
+/* ================= Escala a la pantalla ================= */
+function escalar() { document.body.style.zoom = window.innerWidth / 1340; }
+window.addEventListener('resize', escalar);
+escalar();
+
+/* ================= Estado guardado en la tablet ================= */
+function leer(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v ? Object.assign(def, v) : def; } catch (e) { return def; } }
+function grabar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+var estado = leer('panel', { asp: false, cam: false, oscuro: false, timer: null });
+var ajustes = leer('panel-ajustes', { reposoSeg: 60, noche: true, nocheDesde: 23, nocheHasta: 7, sonido: true, customMin: 15 });
+var customMin = ajustes.customMin;
+function guardar() { grabar('panel', estado); grabar('panel-ajustes', ajustes); }
+
+/* ================= Conexión con los aparatos =================
+   Cada botón llama acá. Las luces se manejan desde Google Home (botón Luces).
+   Aspiradora y cámara: se conectan cuando estén compradas. */
+var dispositivos = {
+  aspiradora: function (accion) { /* TODO: 'iniciar' | 'pausar' | 'base' */ },
+  camara: function (armar) { /* TODO */ }
+};
+
+/* ================= Íconos ================= */
+var IC = {
+  luz: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+  mas: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  sol: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>',
+  luna: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
+  reloj: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  foco: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+  nube: '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></svg>',
+  lluvia: '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a5 5 0 1 1 1-9.9A6 6 0 0 1 19 7a4 4 0 0 1 0 8z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg>',
+  despejado: '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  tormenta: '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a5 5 0 1 1 1-9.9A6 6 0 0 1 19 7a4 4 0 0 1 0 8"/><path d="M13 12l-3 5h4l-3 5"/></svg>'
+};
+
+/* ================= Reloj ================= */
+var D  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+var DL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var M  = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+var $ = function (id) { return document.getElementById(id); };
+var ultimoDia = -1, climaCorto = '';
+function esDeNoche() {
+  var h = new Date().getHours(), a = ajustes.nocheDesde, b = ajustes.nocheHasta;
+  if (a === b) return false;
+  return a < b ? (h >= a && h < b) : (h >= a || h < b);
+}
+function tick() {
+  var n = new Date(), hhmm = pad(n.getHours()) + ':' + pad(n.getMinutes());
+  $('hora').textContent = hhmm;
+  $('r-hora').textContent = hhmm;
+  if (n.getDay() !== ultimoDia) {
+    ultimoDia = n.getDay();
+    var f = DL[n.getDay()] + ' ' + n.getDate() + ' de ' + M[n.getMonth()];
+    $('fecha').textContent = f; $('r-fecha').textContent = f;
+    $('dias').innerHTML = D.map(function (d, i) { return '<span' + (i === n.getDay() ? ' class="hoy"' : '') + '>' + d + '</span>'; }).join('');
+  }
+  $('reposo').classList.toggle('noche', ajustes.noche && esDeNoche());
+  tickTimer();
+  pintarInfoReposo();
+  revisarInactividad();
+}
+
+/* ================= Clima ================= */
+var DESC = {
+  'sunny':'Soleado','clear':'Despejado','partly cloudy':'Parc. nublado','cloudy':'Nublado','overcast':'Cubierto',
+  'mist':'Neblina','fog':'Niebla','freezing fog':'Niebla helada',
+  'light rain':'Lluvia leve','moderate rain':'Lluvia moderada','heavy rain':'Lluvia intensa',
+  'light drizzle':'Llovizna','patchy light drizzle':'Llovizna','drizzle':'Llovizna',
+  'patchy rain nearby':'Lluvia cercana','patchy rain possible':'Posible lluvia','patchy light rain':'Lluvia leve',
+  'light rain shower':'Chaparrones','moderate or heavy rain shower':'Chaparrones fuertes','torrential rain shower':'Lluvia torrencial',
+  'thundery outbreaks possible':'Posible tormenta','thundery outbreaks in nearby':'Tormenta cercana',
+  'patchy light rain with thunder':'Tormenta leve','moderate or heavy rain with thunder':'Tormenta fuerte','thunder':'Tormenta'
+};
+function tr(s) { s = (s || '').trim(); return DESC[s.toLowerCase()] || s || 'Variable'; }
+function iconoClima(s) {
+  s = (s || '').toLowerCase();
+  if (s.indexOf('thunder') >= 0) return IC.tormenta;
+  if (s.indexOf('rain') >= 0 || s.indexOf('drizzle') >= 0 || s.indexOf('shower') >= 0) return IC.lluvia;
+  if (s.indexOf('sunny') >= 0 || s.indexOf('clear') >= 0) return IC.despejado;
+  return IC.nube;
+}
+function hora24(s) {
+  var m = /(\d+):(\d+)\s*(AM|PM)/i.exec(s || ''); if (!m) return '--';
+  var h = parseInt(m[1], 10) % 12; if (m[3].toUpperCase() === 'PM') h += 12;
+  return pad(h) + ':' + m[2];
+}
+function clima() {
+  fetch(CLIMA_URL + '?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var c = d.current_condition[0], w = d.weather, hoy = w[0], desc = c.weatherDesc[0].value;
+    $('clima-icono').innerHTML = iconoClima(desc);
+    $('temp').textContent = Math.round(c.temp_C) + '°';
+    $('clima-desc').textContent = tr(desc);
+    $('clima-sub').textContent = 'Sensación ' + c.FeelsLikeC + '° · ↑' + hoy.maxtempC + '° ↓' + hoy.mintempC + '°';
+    $('hum').textContent = c.humidity + '%';
+    $('viento').textContent = c.windspeedKmph + ' km/h';
+    $('uv').textContent = c.uvIndex;
+    var a = hoy.astronomy && hoy.astronomy[0];
+    $('sol').textContent = a ? hora24(a.sunrise) + ' · ' + hora24(a.sunset) : '--';
+    climaCorto = Math.round(c.temp_C) + '° ' + tr(desc);
+    $('pronos').innerHTML = w.slice(0, 3).map(function (dia, i) {
+      var lluvia = 0;
+      (dia.hourly || []).forEach(function (h) { lluvia = Math.max(lluvia, parseInt(h.chanceofrain, 10) || 0); });
+      var mediodia = (dia.hourly && dia.hourly[4]) ? dia.hourly[4].weatherDesc[0].value : '';
+      var nombre = i === 0 ? 'Hoy' : D[new Date(dia.date + 'T12:00:00').getDay()];
+      var txt = tr(mediodia) + (lluvia >= 20 ? ' · ' + lluvia + '%' : '');
+      return '<div class="prono"><b>' + nombre + '</b><span>' + txt + '</span><em>' + dia.maxtempC + '° <i>' + dia.mintempC + '°</i></em></div>';
+    }).join('');
+  }).catch(function () { $('clima-desc').textContent = 'Sin datos del clima'; });
+}
+
+/* ================= Luces: abrir Google Home ================= */
+function abrirGoogleHome() {
+  if (/android/i.test(navigator.userAgent)) { location.href = GH_INTENT; }
+  else { alert('Este botón abre Google Home en la tablet Android.'); }
+}
+
+/* ================= Temporizador ================= */
+function restanteMs() {
+  var t = estado.timer; if (!t) return 0;
+  return t.pausa != null ? t.pausa : Math.max(0, t.fin - Date.now());
+}
+function fmt(ms) {
+  var s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h ? h + ':' + pad(m) : m) + ':' + pad(x);
+}
+function iniciarTimer(min) {
+  prepararAudio();
+  estado.timer = { fin: Date.now() + min * 60000, pausa: null, min: min };
+  guardar(); pintarTimer();
+}
+function tickTimer() {
+  var t = estado.timer;
+  if (t && t.pausa == null && Date.now() >= t.fin) {
+    estado.timer = null; guardar();
+    sonarAlarma(t.min);
+  }
+  pintarTimer();
+}
+function pintarTimer() {
+  var t = estado.timer, c = $('cuenta');
+  $('custom-min').textContent = customMin + ' min';
+  if (!t) {
+    c.textContent = 'Sin temporizador'; c.className = 'cuenta quieto';
+    $('timer-acc').hidden = true; $('nav-timer').textContent = '';
+    return;
+  }
+  var txt = fmt(restanteMs());
+  c.textContent = txt; c.className = 'cuenta';
+  $('timer-acc').hidden = false;
+  $('t-pausa').textContent = t.pausa != null ? 'Seguir' : 'Pausar';
+  $('nav-timer').textContent = '· ' + txt;
+}
+
+/* Sonido (Web Audio: no necesita archivos) */
+var audio = null, beepInt = null, alarmaHasta = 0;
+function prepararAudio() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) {}
+}
+function beep() {
+  if (!audio || !ajustes.sonido) return;
+  [0, 0.25, 0.5].forEach(function (d) {
+    var o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
+    o.type = 'square'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+    o.connect(g); g.connect(audio.destination); o.start(t0); o.stop(t0 + 0.2);
+  });
+}
+function sonarAlarma(min) {
+  $('alarma-txt').textContent = 'Terminó el temporizador de ' + min + ' min';
+  $('alarma').hidden = false; $('reposo').hidden = true;
+  alarmaHasta = Date.now() + 3 * 60000;   // suena hasta 3 minutos
+  beep(); clearInterval(beepInt);
+  beepInt = setInterval(function () { if (Date.now() > alarmaHasta) return pararAlarma(); beep(); }, 1500);
+}
+function pararAlarma() { clearInterval(beepInt); $('alarma').hidden = true; tocado(); }
+
+/* ================= Pantalla de reposo ================= */
+var ultimoToque = Date.now();
+function tocado() { ultimoToque = Date.now(); }
+function mostrarReposo() {
+  $('ajustes').hidden = true;
+  window.scrollTo(0, 0);
+  $('reposo').hidden = false;
+}
+function revisarInactividad() {
+  if (!$('reposo').hidden || !$('alarma').hidden) return;
+  if (ajustes.reposoSeg > 0 && Date.now() - ultimoToque > ajustes.reposoSeg * 1000) mostrarReposo();
+}
+function pintarInfoReposo() {
+  var partes = [];
+  if (climaCorto) partes.push('<span>' + climaCorto + '</span>');
+  if (estado.timer) partes.push('<span class="alerta">' + IC.reloj + fmt(restanteMs()) + '</span>');
+  var html = partes.join('');
+  if ($('r-info').innerHTML !== html) $('r-info').innerHTML = html;
+}
+
+/* ================= Ajustes ================= */
+function pintarAjustes() {
+  $('op-reposo').innerHTML = OPC_REPOSO.map(function (o) {
+    return '<button class="chip' + (o[0] === ajustes.reposoSeg ? ' activo' : '') + '" data-reposo="' + o[0] + '">' + o[1] + '</button>';
+  }).join('');
+  $('sw-noche').classList.toggle('on', ajustes.noche);
+  $('sw-sonido').classList.toggle('on', ajustes.sonido);
+  $('noche-desde').value = ajustes.nocheDesde;
+  $('noche-hasta').value = ajustes.nocheHasta;
+  $('custom-def').value = ajustes.customMin;
+}
+(function llenarSelects() {
+  var h = '';
+  for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + pad(i) + ':00</option>';
+  $('noche-desde').innerHTML = h; $('noche-hasta').innerHTML = h;
+  var m = '';
+  [1, 2, 3, 5, 7, 8, 10, 12, 15, 20, 25, 30, 40, 45, 60, 90, 120].forEach(function (x) { m += '<option value="' + x + '">' + x + ' min</option>'; });
+  $('custom-def').innerHTML = m;
+})();
+
+/* ================= Resto ================= */
+function pintarResto() {
+  $('asp-btn').textContent = estado.asp ? 'Pausar' : 'Iniciar';
+  $('asp-iniciar').className = 'btn' + (estado.asp ? ' neutro' : '');
+  $('asp-icono').style.color = estado.asp ? 'var(--accent)' : 'var(--muted)';
+  var ce = $('cam-estado');
+  ce.textContent = estado.cam ? '● Armada' : '○ Desarmada';
+  ce.className = 'cam-estado' + (estado.cam ? ' armada' : '');
+  $('cam-btn').textContent = estado.cam ? 'Desarmar' : 'Armar';
+  $('cam-btn').className = 'btn' + (estado.cam ? ' neutro' : '');
+  document.body.classList.toggle('oscuro', !!estado.oscuro);
+  $('tema').innerHTML = estado.oscuro ? IC.sol : IC.luna;
+}
+function pintar() { pintarTimer(); pintarResto(); pintarAjustes(); guardar(); }
+
+/* ================= Eventos ================= */
+document.addEventListener('pointerdown', tocado, true);
+document.addEventListener('scroll', tocado, true);
+
+$('reposo').addEventListener('click', function () { $('reposo').hidden = true; tocado(); prepararAudio(); });
+$('alarma-ok').addEventListener('click', pararAlarma);
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t) return;
+  var d = t.dataset;
+  if (d.cerrar !== undefined) { t.closest('.velo').hidden = true; pintar(); return; }
+  if (d.min) { iniciarTimer(parseInt(d.min, 10)); }
+  else if (d.reposo !== undefined) { ajustes.reposoSeg = parseInt(d.reposo, 10); }
+  else switch (t.id) {
+    case 'tema': estado.oscuro = !estado.oscuro; break;
+    case 'abrir-ajustes': pintarAjustes(); $('ajustes').hidden = false; return;
+    case 'ir-reposo': mostrarReposo(); return;
+    case 'menos': customMin = Math.max(1, customMin - 1); break;
+    case 'mas': customMin = Math.min(180, customMin + 1); break;
+    case 'custom-ir': iniciarTimer(customMin); break;
+    case 't-pausa':
+      var tm = estado.timer;
+      if (tm.pausa != null) { tm.fin = Date.now() + tm.pausa; tm.pausa = null; } else { tm.pausa = restanteMs(); }
+      break;
+    case 't-mas1':
+      if (estado.timer.pausa != null) estado.timer.pausa += 60000; else estado.timer.fin += 60000;
+      estado.timer.min += 1; break;
+    case 't-cancelar': estado.timer = null; break;
+    case 'sw-noche': ajustes.noche = !ajustes.noche; break;
+    case 'sw-sonido': ajustes.sonido = !ajustes.sonido; break;
+    case 'asp-iniciar': estado.asp = !estado.asp; dispositivos.aspiradora(estado.asp ? 'iniciar' : 'pausar'); break;
+    case 'asp-base': estado.asp = false; dispositivos.aspiradora('base'); break;
+    case 'cam-btn': estado.cam = !estado.cam; dispositivos.camara(estado.cam); break;
+    default: return;
+  }
+  pintar();
+});
+
+// Cerrar una ventana tocando afuera
+$('ajustes').addEventListener('click', function (e) { if (e.target === this) { this.hidden = true; pintar(); } });
+$('abrir-gh').addEventListener('click', function (e) { e.preventDefault(); abrirGoogleHome(); });
+$('noche-desde').addEventListener('change', function () { ajustes.nocheDesde = +this.value; guardar(); });
+$('noche-hasta').addEventListener('change', function () { ajustes.nocheHasta = +this.value; guardar(); });
+$('custom-def').addEventListener('change', function () { ajustes.customMin = customMin = +this.value; pintar(); });
+
+/* ================= Pantalla siempre prendida (Chrome) =================
+   De día pide a Chrome que no apague la pantalla. En el horario de noche
+   (Ajustes) la suelta y la tablet se apaga sola con su tiempo de espera. */
+var wake = null;
+function pantalla() {
+  if (!('wakeLock' in navigator) || document.hidden) return;
+  var noche = ajustes.noche && esDeNoche();
+  if (!noche && !wake) {
+    navigator.wakeLock.request('screen').then(function (w) {
+      wake = w; w.addEventListener('release', function () { wake = null; });
+    }).catch(function () {});
+  } else if (noche && wake) { wake.release(); wake = null; }
+}
+document.addEventListener('visibilitychange', pantalla);
+setInterval(pantalla, 30000);
+
+/* ================= Arranque ================= */
+pintar(); clima(); tick(); pantalla();
+setInterval(tick, 1000);
+setInterval(clima, 10 * 60 * 1000);
+</script>
+</body>
+</html>
