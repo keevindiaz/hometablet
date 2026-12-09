@@ -35,7 +35,7 @@ android {
             dimension 'tablet'
             applicationId 'ar.kevin.panel'
             resValue 'string', 'app_name', 'Casa'
-            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hora/panel/"'
+            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hometablet/panel/"'
             // iguales = nunca se apaga sola
             buildConfigField 'int', 'HORA_APAGAR', '0'
             buildConfigField 'int', 'HORA_PRENDER', '0'
