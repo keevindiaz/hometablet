@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ar.kevin.reloj'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ar.kevin.reloj'
+        minSdk 19          // Android 4.4
+        targetSdk 34
+        versionCode 3
+        versionName '1.2'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Dos apps desde el mismo código:
+    //  - reloj: tablet vieja (Android 4.4), se apaga de 23 a 10
+    //  - panel: Lenovo Tab M9, panel de la casa siempre prendido
+    flavorDimensions 'tablet'
+    productFlavors {
+        reloj {
+            dimension 'tablet'
+            applicationId 'ar.kevin.reloj'
+            resValue 'string', 'app_name', 'Reloj'
+            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hora/"'
+            buildConfigField 'int', 'HORA_APAGAR', '23'
+            buildConfigField 'int', 'HORA_PRENDER', '10'
+        }
+        panel {
+            dimension 'tablet'
+            applicationId 'ar.kevin.panel'
+            resValue 'string', 'app_name', 'Casa'
+            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hora/panel/"'
+            // iguales = nunca se apaga sola
+            buildConfigField 'int', 'HORA_APAGAR', '0'
+            buildConfigField 'int', 'HORA_PRENDER', '0'
+        }
+    }
+
+    signingConfigs {
+        release {
+            // Llave fija para que las actualizaciones se instalen encima sin desinstalar.
+            storeFile file('reloj.keystore')
+            storePassword 'reloj1234'
+            keyAlias 'reloj'
+            keyPassword 'reloj1234'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
