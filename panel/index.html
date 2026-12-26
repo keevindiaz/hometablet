@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- La página mide 1340 px de ancho y el navegador la ajusta sola al ancho de la pantalla -->
+<meta name="viewport" content="width=1340, user-scalable=no">
 <meta name="theme-color" content="#0b0b0b">
 <title>Casa</title>
 <link rel="manifest" href="manifest.json">
@@ -21,7 +22,7 @@ body.oscuro{
   --chip-on:#e6e6e6; --chip-on-fg:#111111; --neutral:#333333; --velo:rgba(0,0,0,.65);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 button,input,select{font-family:inherit;color:inherit}
@@ -30,106 +31,89 @@ a{color:inherit;text-decoration:none}
 svg{display:block}
 [hidden]{display:none!important}
 
-/* Diseñado a 1340 px de ancho; se escala solo al ancho real de la pantalla (ver escalar()) */
-.app{width:1340px;padding:28px 32px 40px;display:flex;flex-direction:column;gap:24px}
+/* Diseñado a 1340 x 800 px (ver meta viewport). La primera pantalla entra entera, sin scroll. */
+.app{width:1340px}
+.pantalla{height:800px;padding:22px 28px;display:flex;flex-direction:column;gap:16px}
 
-/* --- Cabecera --- */
-header{display:flex;gap:24px;height:400px}
-.reloj{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+/* --- Cabecera: reloj + clima --- */
+header{display:flex;gap:22px;height:282px;flex:none}
+.reloj{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .dias{display:flex;gap:6px}
-.dias span{flex:1;text-align:center;padding:5px 0;border-radius:8px;font-size:21px;font-weight:600;color:var(--muted)}
+.dias span{flex:1;text-align:center;padding:4px 0;border-radius:8px;font-size:20px;font-weight:600;color:var(--muted)}
 .dias span.hoy{background:var(--on);color:#fff}
-.hora{font-size:226px;font-weight:700;line-height:.85;color:var(--accent);text-align:center;letter-spacing:2px;white-space:nowrap}
-.fecha{font-size:24px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--muted);text-align:center}
+.hora{font-size:186px;font-weight:700;line-height:.85;color:var(--accent);text-align:center;letter-spacing:2px;white-space:nowrap}
+.fecha{font-size:22px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--muted);text-align:center}
 
-.clima{width:500px;flex:none;background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:16px}
-.clima-top{display:flex;align-items:center;gap:16px}
-.temp{font-size:80px;font-weight:700;line-height:1;color:var(--accent)}
+.clima{width:470px;flex:none;background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:16px 20px;display:flex;flex-direction:column;gap:11px}
+.clima-top{display:flex;align-items:center;gap:14px}
+.clima-top svg{width:52px;height:52px}
+.temp{font-size:66px;font-weight:700;line-height:1;color:var(--accent)}
 .desc{display:flex;flex-direction:column}
-.desc b{font-size:28px}
-.desc span{font-size:20px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:1fr 1.15fr .7fr 1.45fr;gap:10px}
-.stat{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
-.stat small{font-size:15px;font-weight:600;letter-spacing:1px;color:var(--muted)}
-.stat b{font-size:26px;white-space:nowrap}
-.stat b.chico{font-size:22px}
-.pronos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
-.prono{border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
-.prono b{font-size:20px}
-.prono span{font-size:18px;color:var(--muted)}
-.prono em{font-style:normal;font-size:24px;font-weight:700}
+.desc b{font-size:25px}
+.desc span{font-size:18px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1.15fr .7fr 1.45fr;gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:7px 10px;display:flex;flex-direction:column}
+.stat small{font-size:14px;font-weight:600;letter-spacing:1px;color:var(--muted)}
+.stat b{font-size:22px;white-space:nowrap}
+.stat b.chico{font-size:19px}
+.pronos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}
+.prono{border:1.5px solid var(--border);border-radius:12px;padding:7px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.prono b{font-size:18px}
+.prono span{font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prono em{font-style:normal;font-size:21px;font-weight:700}
 .prono em i{font-style:normal;color:var(--muted)}
 
-/* --- Navegación --- */
-nav{display:flex;gap:10px;align-items:center}
-.pill{height:50px;padding:0 22px;border-radius:25px;background:var(--card);border:1.5px solid var(--border);
-  font-size:22px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.pill .num{color:var(--accent)}
-.pill.fuerte{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
-.redondo{width:50px;height:50px;padding:0;justify-content:center}
+/* --- Luces --- */
+.cab{display:flex;align-items:center;gap:12px;height:48px;flex:none}
+h2{margin:0;font-size:32px;font-weight:700}
+.cab .ayuda{font-size:18px;color:var(--muted)}
 .espacio{flex:1}
+.redondo{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
+.chico-btn{height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--border);background:var(--card);font-size:19px;font-weight:600}
+/* Hueco donde la app pone el widget real de Google Home. En Chrome muestra un botón. */
+.zona-luces{height:206px;flex:none;border-radius:24px;position:relative}
+.gh{position:absolute;inset:0;display:flex;align-items:center;gap:24px;padding:0 32px;border-radius:24px;background:var(--on);color:#fff}
+.gh-icono{width:96px;height:96px;border-radius:48px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.gh-txt{flex:1;display:flex;flex-direction:column;gap:6px}
+.gh-txt b{font-size:38px;line-height:1}
+.gh-txt span{font-size:21px;opacity:.9}
 
-/* --- Secciones --- */
-h2{margin:0;font-size:34px;font-weight:700}
-.cab{display:flex;align-items:center;gap:10px}
-.cab h2{margin-right:14px}
-.chip{height:46px;padding:0 20px;border-radius:23px;border:1.5px solid var(--border);background:var(--card);font-size:20px;font-weight:600;white-space:nowrap}
+/* --- Fila de abajo: temporizador + aspiradora --- */
+.abajo{flex:1;min-height:0;display:flex;gap:16px}
+.tarjeta{background:var(--card);border:1.5px solid var(--border);border-radius:22px}
+.timer{flex:1;min-width:0;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.timer-izq{display:flex;flex-direction:column;gap:10px}
+.timer-izq b.titulo{font-size:24px}
+.timer-opc{display:flex;gap:8px;align-items:center}
+.chip{height:54px;padding:0 18px;border-radius:27px;border:1.5px solid var(--border);background:var(--card);font-size:22px;font-weight:700;white-space:nowrap}
 .chip.activo{background:var(--chip-on);color:var(--chip-on-fg);border-color:var(--chip-on)}
-.borde{height:46px;padding:0 20px;border-radius:23px;border:1.5px solid var(--border);background:transparent;font-size:20px;font-weight:600}
-.grilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}
-.luz-caja{position:relative;height:140px}
-.luz{width:100%;height:100%;border:1.5px solid var(--off-border);border-radius:22px;padding:16px 20px;text-align:left;
-  display:flex;flex-direction:column;justify-content:space-between;background:var(--off-bg);color:var(--off-fg)}
-.luz.on{background:var(--on);border-color:var(--on);color:#fff}
-.luz .fila{display:flex;align-items:center;gap:10px;width:100%;padding-right:46px}
-.luz .estado{font-size:17px;font-weight:600;opacity:.85}
-.luz .amb{font-size:15px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:.8;display:block}
-.luz .nom{font-size:26px;font-weight:700;display:block}
-.mas{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:none;background:transparent;
-  color:var(--off-fg);display:flex;align-items:center;justify-content:center}
-.luz-caja.on .mas{color:#fff}
-
-.gh{margin-top:12px;display:flex;align-items:center;gap:24px;padding:26px 30px;border-radius:24px;background:var(--on);color:#fff}
-.gh-icono{width:92px;height:92px;border-radius:46px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
-.gh-txt{flex:1;display:flex;flex-direction:column;gap:4px}
-.gh-txt b{font-size:40px;line-height:1}
-.gh-txt span{font-size:22px;opacity:.9}
-
-/* Temporizador */
-.timer{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:20px 24px;display:flex;align-items:center;gap:28px;margin-top:12px}
-.timer-opc{display:flex;gap:10px;flex-wrap:wrap;flex:1}
-.timer-opc .chip{height:64px;padding:0 26px;font-size:26px;font-weight:700}
-.custom{display:flex;align-items:center;gap:10px}
-.paso{width:56px;height:56px;border-radius:28px;border:1.5px solid var(--border);background:var(--card);font-size:30px;font-weight:700;line-height:1}
-.custom b{font-size:32px;min-width:110px;text-align:center}
-.cuenta{font-size:96px;font-weight:700;line-height:1;color:var(--accent);min-width:290px;text-align:right;font-variant-numeric:tabular-nums}
-.cuenta.quieto{color:var(--muted);font-size:30px;font-weight:600}
-.timer-acc{display:flex;flex-direction:column;gap:8px}
-.timer-acc .borde{height:44px}
-
-.casa{display:flex;gap:20px;height:330px}
-.casa section{display:flex;flex-direction:column;gap:12px}
-.tarjeta{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:22px}
-.limpieza{width:440px;flex:none}
-.limpieza .tarjeta{padding:22px;display:flex;flex-direction:column;justify-content:space-between}
-.disp{display:flex;align-items:center;gap:16px}
-.disp b{font-size:28px;display:block}
-.disp span{font-size:20px;color:var(--muted)}
-.botones{display:flex;gap:10px}
-.btn{flex:1;height:60px;border-radius:30px;border:none;background:var(--on);color:#fff;font-size:22px;font-weight:700;
+.paso{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--border);background:var(--card);font-size:26px;font-weight:700;line-height:1}
+#custom-min{font-size:23px;min-width:76px;text-align:center}
+.custom-grupo{display:flex;gap:8px;align-items:center}
+.timer.corriendo .custom-grupo{display:none}
+.timer-der{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cuenta{font-size:72px;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cuenta.quieto{color:var(--muted);font-size:22px;font-weight:600}
+.timer-acc{display:flex;gap:8px}
+.borde{white-space:nowrap;height:42px;padding:0 16px;border-radius:21px;border:1.5px solid var(--border);background:transparent;font-size:18px;font-weight:600}
+.asp{width:320px;flex:none;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.disp{display:flex;align-items:center;gap:12px}
+.disp b{font-size:24px;display:block}
+.disp span{font-size:17px;color:var(--muted)}
+.btn{height:54px;border-radius:27px;border:none;background:var(--on);color:#fff;font-size:21px;font-weight:700;
   display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px}
 .btn.neutro{background:var(--neutral)}
-.btn.contorno{background:transparent;border:1.5px solid var(--border);color:var(--text);font-weight:600}
-.seguridad{flex:1;min-width:0}
-.seguridad .tarjeta{padding:18px;display:flex;gap:20px}
+
+/* --- Más abajo (con scroll): cámara --- */
+.mas-abajo{padding:8px 28px 40px;display:flex;flex-direction:column;gap:12px}
+.seguridad{padding:18px;display:flex;gap:20px;height:280px}
 .vivo{width:400px;flex:none;border-radius:14px;background:#1f1f1f;color:#bdbdbd;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px}
 .cam-info{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .cam-info b{font-size:28px}
 .cam-estado{font-size:21px;font-weight:600;color:var(--muted)}
 .cam-estado.armada{color:var(--accent)}
 .cam-info small{font-size:18px;color:var(--muted)}
-.cam-info .btn{flex:none;align-self:flex-start;padding:0 32px}
-.pie{font-size:16px;color:var(--muted);text-align:center;letter-spacing:1px}
+.cam-info .btn{align-self:flex-start;padding:0 32px}
 
 /* --- Pantalla de reposo --- */
 .reposo{position:fixed;inset:0;z-index:50;background:#0b0b0b;color:#ff3c3c;display:flex;flex-direction:column;
@@ -180,6 +164,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;heigh
 </head>
 <body>
 <div class="app" id="app">
+ <div class="pantalla">
 
   <header>
     <section class="reloj" aria-label="Reloj">
@@ -204,92 +189,90 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;heigh
     </section>
   </header>
 
-  <nav aria-label="Secciones">
-    <a class="pill" href="#luces">Luces</a>
-    <a class="pill" href="#temporizador">Temporizador <span class="num" id="nav-timer"></span></a>
-    <a class="pill" href="#casa">Casa</a>
-    <span class="espacio"></span>
-    <button class="pill redondo" id="tema" aria-label="Cambiar modo día/noche"></button>
-    <button class="pill redondo" id="abrir-ajustes" aria-label="Ajustes">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-    <button class="pill redondo" id="ir-reposo" aria-label="Mostrar solo el reloj">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    </button>
-  </nav>
-
-  <section id="luces" aria-label="Luces">
-    <div class="cab"><h2>Luces</h2></div>
-    <a class="gh" id="abrir-gh" href="#">
-      <span class="gh-icono">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
-      </span>
-      <span class="gh-txt">
-        <b id="gh-titulo">Abrir Google Home</b>
-        <span>Prender, apagar, brillo y color de todas las luces</span>
-      </span>
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-  </section>
-
-  <section id="temporizador" aria-label="Temporizador">
-    <div class="cab"><h2>Temporizador</h2></div>
-    <div class="timer">
-      <div class="timer-opc">
-        <button class="chip" data-min="5">5 min</button>
-        <button class="chip" data-min="10">10 min</button>
-        <button class="chip" data-min="30">30 min</button>
-        <span class="custom" aria-label="Personalizado">
-          <button class="paso" id="menos" aria-label="Un minuto menos">−</button>
-          <b id="custom-min">15 min</b>
-          <button class="paso" id="mas" aria-label="Un minuto más">+</button>
-          <button class="chip activo" id="custom-ir" style="height:56px">Iniciar</button>
+  <section aria-label="Luces" style="display:flex;flex-direction:column;gap:10px;flex:none">
+    <div class="cab">
+      <h2>Luces</h2>
+      <span class="ayuda" id="luces-ayuda">Tocá una luz para prender o apagar</span>
+      <span class="espacio"></span>
+      <button class="chico-btn" id="editar-luces" hidden>Elegir widget</button>
+      <button class="redondo" id="tema" aria-label="Cambiar modo día/noche"></button>
+      <button class="redondo" id="abrir-ajustes" aria-label="Ajustes">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="redondo" id="ir-reposo" aria-label="Mostrar solo el reloj">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+    </div>
+    <!-- En la app "Casa" acá aparece el widget real de Google Home. En Chrome, un botón que abre Google Home. -->
+    <div class="zona-luces" id="zona-luces">
+      <a class="gh" id="abrir-gh" href="#">
+        <span class="gh-icono">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
         </span>
-      </div>
-      <div class="cuenta quieto" id="cuenta">Sin temporizador</div>
-      <div class="timer-acc" id="timer-acc" hidden>
-        <button class="borde" id="t-pausa">Pausar</button>
-        <button class="borde" id="t-mas1">+1 min</button>
-        <button class="borde" id="t-cancelar">Cancelar</button>
-      </div>
+        <span class="gh-txt">
+          <b id="gh-titulo">Abrir Google Home</b>
+          <span id="gh-sub">Prender, apagar, brillo y color de todas las luces</span>
+        </span>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
     </div>
   </section>
 
-  <div class="casa" id="casa">
-    <section class="limpieza" aria-label="Limpieza">
-      <h2>Limpieza</h2>
-      <div class="tarjeta">
-        <div class="disp">
-          <svg id="asp-icono" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/></svg>
-          <div><b>Aspiradora Xiaomi</b><span id="asp-estado">Iniciar, pausar y mandar a la base</span></div>
+  <div class="abajo">
+    <section class="tarjeta timer" id="temporizador" aria-label="Temporizador">
+      <div class="timer-izq">
+        <b class="titulo">Temporizador</b>
+        <div class="timer-opc">
+          <button class="chip" data-min="5">5 min</button>
+          <button class="chip" data-min="10">10 min</button>
+          <button class="chip" data-min="30">30 min</button>
+          <span class="custom-grupo">
+            <button class="paso" id="menos" aria-label="Un minuto menos">−</button>
+            <b id="custom-min">15 min</b>
+            <button class="paso" id="mas" aria-label="Un minuto más">+</button>
+            <button class="chip activo" id="custom-ir">Iniciar</button>
+          </span>
         </div>
-        <div class="botones">
-          <button class="btn" id="asp-abrir">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
-            Controlar
-          </button>
+      </div>
+      <div class="timer-der">
+        <div class="cuenta quieto" id="cuenta">Sin temporizador</div>
+        <div class="timer-acc" id="timer-acc" hidden>
+          <button class="borde" id="t-pausa">Pausar</button>
+          <button class="borde" id="t-mas1">+1 min</button>
+          <button class="borde" id="t-cancelar">Cancelar</button>
         </div>
       </div>
     </section>
 
-    <section class="seguridad" aria-label="Seguridad">
-      <h2>Seguridad</h2>
-      <div class="tarjeta">
-        <div class="vivo">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
-          Vista en vivo
-        </div>
-        <div class="cam-info">
-          <b>Cámara</b>
-          <span class="cam-estado" id="cam-estado">○ Desarmada</span>
-          <small>Armada: detecta movimiento y te avisa al celular. (Próximamente)</small>
-          <button class="btn" id="cam-btn">Armar</button>
-        </div>
+    <section class="tarjeta asp" aria-label="Aspiradora">
+      <div class="disp">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/></svg>
+        <div><b>Aspiradora</b><span>Widget de Xiaomi Home</span></div>
       </div>
+      <button class="btn" id="asp-abrir">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+        Controlar
+      </button>
     </section>
   </div>
+ </div>
 
-  <div class="pie" id="pie">Cámara: próximamente</div>
+ <!-- Con scroll, más abajo -->
+ <div class="mas-abajo">
+  <h2>Seguridad</h2>
+  <section class="tarjeta seguridad" aria-label="Cámara">
+    <div class="vivo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+      Vista en vivo
+    </div>
+    <div class="cam-info">
+      <b>Cámara</b>
+      <span class="cam-estado" id="cam-estado">○ Desarmada</span>
+      <small>Armada: detecta movimiento y te avisa al celular. (Próximamente)</small>
+      <button class="btn" id="cam-btn">Armar</button>
+    </div>
+  </section>
+ </div>
 </div>
 
 <!-- Pantalla de reposo: solo la hora. Tocar para abrir el panel. -->
@@ -332,7 +315,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;heigh
 <script>
 /* ================= Configuración ================= */
 /* Clima: primero el Worker (siempre al día); si falla, el clima.json del repo */
-var CLIMA_URLS = ['https://clima.kevin-diaz98.workers.dev/', '../clima.json'];
+var CLIMA_URLS = ['https://clima.kevin-diaz98.workers.dev/', 'https://keevindiaz.github.io/hora/clima.json'];
 
 /* Apps que abre el panel */
 var APPS = {
@@ -341,10 +324,6 @@ var APPS = {
 };
 var OPC_REPOSO = [[30, '30 s'], [60, '1 min'], [120, '2 min'], [300, '5 min'], [600, '10 min'], [0, 'Nunca']];
 
-/* ================= Escala a la pantalla ================= */
-function escalar() { document.body.style.zoom = window.innerWidth / 1340; }
-window.addEventListener('resize', escalar);
-escalar();
 
 /* ================= Estado guardado en la tablet ================= */
 function leer(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v ? Object.assign(def, v) : def; } catch (e) { return def; } }
@@ -496,17 +475,17 @@ function tickTimer() {
 }
 function pintarTimer() {
   var t = estado.timer, c = $('cuenta');
+  $('temporizador').classList.toggle('corriendo', !!t);
   $('custom-min').textContent = customMin + ' min';
   if (!t) {
     c.textContent = 'Sin temporizador'; c.className = 'cuenta quieto';
-    $('timer-acc').hidden = true; $('nav-timer').textContent = '';
+    $('timer-acc').hidden = true;
     return;
   }
   var txt = fmt(restanteMs());
   c.textContent = txt; c.className = 'cuenta';
   $('timer-acc').hidden = false;
   $('t-pausa').textContent = t.pausa != null ? 'Seguir' : 'Pausar';
-  $('nav-timer').textContent = '· ' + txt;
 }
 
 /* Sonido (Web Audio: no necesita archivos) */
@@ -619,6 +598,7 @@ document.addEventListener('click', function (e) {
     case 'sw-noche': ajustes.noche = !ajustes.noche; break;
     case 'sw-sonido': ajustes.sonido = !ajustes.sonido; break;
     case 'asp-abrir': abrirSeccion('limpieza', 'Limpieza', APPS.xiaomiHome); return;
+    case 'editar-luces': abrirSeccion('luces', 'Luces', APPS.googleHome); return;
     case 'cam-btn': estado.cam = !estado.cam; dispositivos.camara(estado.cam); break;
     default: return;
   }
@@ -648,11 +628,35 @@ function pantalla() {
 document.addEventListener('visibilitychange', pantalla);
 setInterval(pantalla, 30000);
 
-/* En la app, el botón de luces muestra los widgets adentro del panel */
-if (enApp) {
-  $('gh-titulo').textContent = 'Luces';
-  document.querySelector('.gh-txt span').textContent = 'Tus widgets de Google Home · tocá para prender y apagar';
+/* ================= Luces: widget de Google Home dentro del panel (app) =================
+   La página deja un hueco (#zona-luces) y le avisa a la app dónde está; la app pone
+   encima el widget real. Si no hay widget elegido, se ve el botón para elegirlo. */
+var ultimaUbic = '';
+function overlaysAbiertos() { return !$('reposo').hidden || !$('alarma').hidden || !$('ajustes').hidden; }
+function ubicarLuces() {
+  if (!enApp || !window.Casa.ubicarLuces) return;
+  var r = $('zona-luces').getBoundingClientRect(), vis = !overlaysAbiertos();
+  var k = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), vis, innerWidth].join();
+  if (k === ultimaUbic) return;
+  ultimaUbic = k;
+  window.Casa.ubicarLuces(r.left, r.top, r.width, r.height, vis, innerWidth);
 }
+function estadoLuces() {
+  if (!enApp) return;
+  var hay = window.Casa.hayWidgets ? window.Casa.hayWidgets('luces') : false;
+  $('editar-luces').hidden = false;
+  $('editar-luces').textContent = hay ? 'Editar' : 'Elegir widget';
+  $('gh-titulo').textContent = 'Elegí tu widget de Google Home';
+  $('gh-sub').textContent = 'Tocá acá y elegí el widget de tu casa. Va a quedar fijo en este lugar.';
+  $('luces-ayuda').textContent = hay ? 'Tocá una luz para prender o apagar' : 'Falta elegir el widget';
+}
+if (enApp) {
+  window.addEventListener('scroll', ubicarLuces, { passive: true });
+  window.addEventListener('resize', function () { ultimaUbic = ''; ubicarLuces(); });
+  setInterval(ubicarLuces, 250);
+  estadoLuces(); ubicarLuces();
+}
+function alVolver() { ultimaUbic = ''; estadoLuces(); ubicarLuces(); }
 
 /* ================= Arranque ================= */
 pintar(); clima(); tick(); pantalla();

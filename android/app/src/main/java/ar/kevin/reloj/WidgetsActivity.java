@@ -100,7 +100,7 @@ public class WidgetsActivity extends Activity {
         reposoSeg = getIntent().getIntExtra(EXTRA_REPOSO_SEG, 60);
 
         manager = AppWidgetManager.getInstance(this);
-        host = new AppWidgetHost(getApplicationContext(), HOST_ID);
+        host = WidgetsHost.get(this);
         prefs = getSharedPreferences("widgets", MODE_PRIVATE);
 
         setContentView(armarPantalla(titulo));
@@ -110,13 +110,13 @@ public class WidgetsActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        try { host.startListening(); } catch (Exception ignored) { }
+        WidgetsHost.empezar(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        try { host.stopListening(); } catch (Exception ignored) { }
+        WidgetsHost.terminar(this);
     }
 
     @Override
@@ -205,7 +205,7 @@ public class WidgetsActivity extends Activity {
         raiz.addView(cab);
 
         TextView ayuda = new TextView(this);
-        ayuda.setText("Tocá un widget para usarlo · Mantenelo apretado para quitarlo");
+        ayuda.setText("Tocá un widget para usarlo · \"Quitar\" lo saca de esta pantalla (no borra nada de la app original)");
         ayuda.setTextColor(Color.parseColor("#8a8a8a"));
         ayuda.setTextSize(15);
         ayuda.setPadding(0, dp(10), 0, dp(14));
@@ -270,23 +270,46 @@ public class WidgetsActivity extends Activity {
             if (info == null) continue; // la app se desinstaló
             validos.add(id);
 
-            int alto = Math.max(info.minHeight, dp(110));
+            int alto = Math.max(info.minHeight, dp(170));
             if (Build.VERSION.SDK_INT >= 31 && info.targetCellHeight > 0) {
                 alto = Math.max(alto, dp(info.targetCellHeight * 110));
             }
 
-            FrameLayout tarjeta = new FrameLayout(this);
+            LinearLayout tarjeta = new LinearLayout(this);
+            tarjeta.setOrientation(LinearLayout.VERTICAL);
             tarjeta.setBackground(fondo(Color.parseColor("#1c1c1c"), 22, 0));
-            tarjeta.setPadding(dp(8), dp(8), dp(8), dp(8));
+            tarjeta.setPadding(dp(12), dp(6), dp(12), dp(12));
+
+            // Barra de la tarjeta: nombre del widget + botón para quitarlo
+            LinearLayout barra = new LinearLayout(this);
+            barra.setGravity(Gravity.CENTER_VERTICAL);
+            TextView nombre = new TextView(this);
+            nombre.setText(nombreApp(info, getPackageManager()) + " · " + info.loadLabel(getPackageManager()));
+            nombre.setTextColor(Color.parseColor("#8a8a8a"));
+            nombre.setTextSize(14);
+            Button quitar = new Button(this);
+            quitar.setText("✕  Quitar");
+            quitar.setAllCaps(false);
+            quitar.setTextSize(15);
+            quitar.setTextColor(Color.parseColor("#bdbdbd"));
+            quitar.setBackground(fondo(Color.TRANSPARENT, 20, Color.parseColor("#3a3a3a")));
+            quitar.setPadding(dp(16), 0, dp(16), 0);
+            quitar.setMinHeight(dp(40));
+            quitar.setMinimumHeight(dp(40));
+            quitar.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { preguntarQuitar(id); }
+            });
+            barra.addView(nombre, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            barra.addView(quitar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)));
+            tarjeta.addView(barra);
 
             AppWidgetHostView vista = host.createView(getApplicationContext(), id, info);
             vista.setAppWidget(id, info);
-            int wDp = (int) ((ancho - dp(16)) / densidad), hDp = (int) (alto / densidad);
+            int wDp = (int) ((ancho - dp(24)) / densidad), hDp = (int) (alto / densidad);
             try { vista.updateAppWidgetSize(new Bundle(), wDp, hDp, wDp, hDp); } catch (Exception ignored) { }
-            vista.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override public boolean onLongClick(View v) { preguntarQuitar(id); return true; }
-            });
-            tarjeta.addView(vista, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto));
+            LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto);
+            vl.topMargin = dp(6);
+            tarjeta.addView(vista, vl);
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);

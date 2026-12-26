@@ -10,8 +10,8 @@ android {
         applicationId 'ar.kevin.reloj'
         minSdk 19          // Android 4.4
         targetSdk 34
-        versionCode 3
-        versionName '1.2'
+        versionCode 5
+        versionName '1.4'
     }
 
     buildFeatures {
@@ -35,7 +35,7 @@ android {
             dimension 'tablet'
             applicationId 'ar.kevin.panel'
             resValue 'string', 'app_name', 'Casa'
-            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hora/panel/"'
+            buildConfigField 'String', 'URL', '"https://keevindiaz.github.io/hometablet/panel/"'
             // iguales = nunca se apaga sola
             buildConfigField 'int', 'HORA_APAGAR', '0'
             buildConfigField 'int', 'HORA_PRENDER', '0'
